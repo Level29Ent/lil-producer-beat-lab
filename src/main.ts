@@ -1,4 +1,5 @@
 import './style.css';
+import { drawTownBackground, drawTownCrates } from './engine/townArt.ts';
 import {
   TRACKS, TRACK_INFO, SECTIONS, SECTION_NAMES, GENRES, PACKS, activeSteps, availableNotes, chordAt, clampBpm,
   clone, createProject, defaultNotes, emptyPattern, isAllowed, isMelodic, noteName, setHarmony, tapTempo,
@@ -184,6 +185,7 @@ function render(): void {
   const app = document.getElementById('app')!;
   const scroll = window.scrollY;
   document.body.dataset.skin = progress.data.skin;
+  document.body.dataset.view = view;
   const quick = [
     ['town', '🗺️', 'Beat Town'], ['studio', '🎹', 'Studio'], ['stage', '🎬', 'Stage'],
     ['shop', '🛍️', 'Drip Shop'], ['plaza', '🏟️', 'Plaza'], ['friends', '🤝', 'Friends'],
@@ -389,6 +391,11 @@ function vocalHTML(): string {
   const busy = vocalStatus !== 'idle';
   return `<section class="hero-line"><div><span class="eyebrow">SING IT OR RAP IT</span><h1>Vocal Booth</h1></div><span class="pill">🔒 100% on device</span></section>
   ${guide('Use headphones so your recording captures just your voice!')}
+  <div class="card analog-deck" aria-label="Vintage recording deck">
+    <div class="vinyl-wrap"><div class="vinyl"><div class="vinyl-label">LIL'<br>PRODUCER</div></div><div class="tonearm"></div></div>
+    <div class="cassette"><div class="cassette-label">SIDE A · MY FIRST TAPE</div><div class="cassette-window"><i></i><span></span><i></i></div><div class="cassette-bottom"></div></div>
+    <div class="vu"><div class="vu-face"><span>−20</span><span>−10</span><span>0</span><span>+3</span><div class="vu-needle"></div><b>VU</b></div><small>OUTPUT LEVEL</small></div>
+  </div>
   <div class="card vocal-card">
     <div class="row between wrap"><h2>Record your voice</h2>${sectionTabs(section)}</div>
     <div class="row wrap"><button class="chip ${songMode ? 'active' : ''}" data-act="song-mode" ${busy ? 'disabled' : ''}>${songMode ? '✓ ' : ''}Record over full song</button>
@@ -1554,68 +1561,12 @@ function roundRect(c: CanvasRenderingContext2D, x: number, y: number, w: number,
   c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = fill; c.fill();
 }
 function drawTown(c: CanvasRenderingContext2D): void {
-  const w = WORLD.width, h = WORLD.height;
-  c.fillStyle = '#8edb9b'; c.fillRect(0, 0, w, h);
-  // Paths
-  c.fillStyle = '#fff0c9';
-  c.fillRect(0, 300, w, 125);
-  c.fillRect(440, 0, 125, h);
-  roundRect(c, 130, 245, 745, 190, 50, '#fff0c9');
-  // Park
-  c.fillStyle = '#6fcf83'; c.beginPath(); c.ellipse(465, 110, 150, 95, 0, 0, Math.PI * 2); c.fill();
-  const tree = (x: number, y: number, s = 1) => {
-    c.fillStyle = '#9b6844'; c.fillRect(x - 7 * s, y, 14 * s, 30 * s);
-    c.fillStyle = '#3fae70'; c.beginPath(); c.arc(x, y - 8 * s, 29 * s, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#55c982'; c.beginPath(); c.arc(x - 9 * s, y - 17 * s, 15 * s, 0, Math.PI * 2); c.fill();
+  drawTownBackground(c);
+  drawTownCrates(c, townStore.collected, town.time);
+  const label = (text: string, x: number, y: number, size = 16, color = '#49372a') => {
+    c.font = `800 ${Math.round(size * 1.35)}px "Trebuchet MS", sans-serif`;
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = color; c.fillText(text, x, y);
   };
-  [[350, 80], [390, 175], [555, 65], [580, 180], [35, 45], [970, 40], [40, 680], [960, 680], [300, 520]].forEach(([x, y]) => tree(x, y));
-  // Skate spot
-  roundRect(c, 535, 555, 120, 125, 18, '#b9b4df');
-  c.fillStyle = '#8d83c6';
-  c.beginPath(); c.moveTo(545, 660); c.quadraticCurveTo(595, 660, 610, 590); c.lineTo(645, 590); c.lineTo(645, 660); c.closePath(); c.fill();
-  // Record alley
-  roundRect(c, 315, 600, 95, 95, 12, '#e8b8a0');
-  c.fillStyle = '#493b62'; c.beginPath(); c.arc(335, 680, 15, 0, Math.PI * 2); c.fill();
-  c.fillStyle = '#ff8fab'; c.beginPath(); c.arc(335, 680, 5, 0, Math.PI * 2); c.fill();
-
-  c.textAlign = 'center'; c.textBaseline = 'middle';
-  const label = (text: string, x: number, y: number, size = 16, color = '#294d3c') => {
-    c.font = `800 ${Math.round(size * 1.35)}px ui-rounded, Nunito, sans-serif`; c.fillStyle = color; c.fillText(text, x, y);
-  };
-  label('PARK', 465, 45);
-  label('SKATE SPOT', 595, 700, 14);
-  label('RECORD ALLEY', 362, 585, 14);
-
-  // Fountain
-  c.fillStyle = '#e7e0ff'; c.beginPath(); c.arc(500, 360, 65, 0, Math.PI * 2); c.fill();
-  c.fillStyle = '#62c9ef'; c.beginPath(); c.arc(500, 360, 51, 0, Math.PI * 2); c.fill();
-  c.strokeStyle = '#d9f8ff'; c.lineWidth = 4;
-  c.beginPath(); c.arc(500, 360, 20 + Math.sin(town.time * 3) * 5, 0, Math.PI * 2); c.stroke();
-  c.fillStyle = '#fff'; c.beginPath(); c.arc(500, 360, 10, 0, Math.PI * 2); c.fill();
-
-  for (const b of BUILDINGS) {
-    roundRect(c, b.x + 6, b.y + 10, b.w, b.h, 18, 'rgba(30,60,50,.18)');
-    roundRect(c, b.x, b.y, b.w, b.h, 18, b.color);
-    roundRect(c, b.x - 8, b.y - 8, b.w + 16, 48, 16, b.roof);
-    c.font = '42px sans-serif'; c.fillText(b.icon, b.x + b.w / 2, b.y + 70);
-    const doorY = b.door.y > b.y + b.h ? b.y + b.h - 48 : b.y + b.h - 48;
-    roundRect(c, b.x + b.w / 2 - 24, doorY, 48, 48, 12, '#fff8e9');
-    c.fillStyle = b.roof; c.beginPath(); c.arc(b.x + b.w / 2 + 12, doorY + 26, 3, 0, Math.PI * 2); c.fill();
-    label(b.name.length > 22 ? b.short : b.name, b.x + b.w / 2, b.y + 16, 20, '#fff');
-    c.fillStyle = 'rgba(255,255,255,.85)';
-    c.beginPath(); c.arc(b.door.x, b.door.y, 17 + Math.sin(town.time * 4) * 3, 0, Math.PI * 2); c.fill();
-    label('★', b.door.x, b.door.y, 18, b.roof);
-  }
-
-  for (const cr of CRATES) {
-    if (townStore.collected.includes(cr.id)) continue;
-    const y = cr.y + Math.sin(town.time * 3 + cr.x) * 4;
-    c.save(); c.shadowColor = cr.color; c.shadowBlur = 15;
-    roundRect(c, cr.x - 19, y - 19, 38, 38, 8, cr.color);
-    c.restore();
-    c.strokeStyle = '#fff'; c.lineWidth = 3; c.strokeRect(cr.x - 13, y - 13, 26, 26);
-    label('♪', cr.x, y + 1, 23, '#30245c');
-  }
 
   const entities: { y: number; draw: () => void }[] = [];
   for (const n of town.npcs) {
@@ -1774,6 +1725,18 @@ function frame(now: number): void {
   }
 
   if (view === 'vocal') {
+    const deck = document.querySelector('.analog-deck');
+    if (deck) {
+      deck.classList.toggle('running', st.playing);
+      let level = 0;
+      if (transport.analyser && st.playing) {
+        const data = new Uint8Array(transport.analyser.frequencyBinCount);
+        transport.analyser.getByteFrequencyData(data);
+        level = data.reduce((a, b) => a + b, 0) / data.length / 255;
+      }
+      const needle = deck.querySelector<HTMLElement>('.vu-needle');
+      if (needle) needle.style.transform = `rotate(${-42 + Math.min(1, level * 2.5) * 84}deg)`;
+    }
     const canvas = document.getElementById('vocal-wave') as HTMLCanvasElement | null;
     const c = canvas?.getContext('2d');
     if (canvas && c) {

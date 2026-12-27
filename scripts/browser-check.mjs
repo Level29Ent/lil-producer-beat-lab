@@ -7,7 +7,7 @@ const server = await preview({ preview: { host: '127.0.0.1', port: 4631, strictP
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
 const errors = [];
 try {
-  const context = await browser.newContext({ viewport: { width: 430, height: 932 }, deviceScaleFactor: 2, permissions: ['microphone', 'camera'], acceptDownloads: true });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: ['microphone', 'camera'], acceptDownloads: true });
   const page = await context.newPage();
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
@@ -33,7 +33,7 @@ try {
   await go('school');
   await page.locator('[data-act="lesson"][data-lesson="drums"]').first().click();
   for (let i=0;i<3;i++) await page.locator('[data-act="lesson-help"]').click();
-  assert.match(await page.locator('.celebration').innerText(), /Drum Captain/);
+  assert.match(await page.locator('.celebration').innerText(), /Drum Captain/i);
 
   await go('vocal');
   await page.locator('select[data-input="vocal-bars"]').selectOption('1');
@@ -92,6 +92,17 @@ try {
   await page.locator('#gate-form button[type="submit"]').click();
   await page.waitForSelector('.parent-zone');
   console.log('parent gate opened');
+
+  await page.locator('[data-act="parent-close"]').click();
+  for (const v of ['town','studio','school','vocal','video','locker','room','story','rhythm','friends']) {
+    await go(v);
+    const overflow = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, width: document.documentElement.clientWidth }));
+    assert.ok(overflow.scroll <= overflow.width, v + ' horizontal overflow: ' + JSON.stringify(overflow));
+  }
+  await go('locker');
+  await page.screenshot({path:'/tmp/lil-locker.png',fullPage:true});
+  await go('vocal');
+  await page.screenshot({path:'/tmp/lil-vocal.png'});
   console.log('errors:', errors);
   if(errors.length) process.exitCode=1;
 } finally {

@@ -13,7 +13,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     bio: 'A confident, smooth studio leader who makes deep 808 grooves bounce.',
     quote: "Let's make it bounce, one beat at a time!", cheer: 'Smooth moves! That beat is all yours!',
     vibe: 'Houston Bounce / 808 Groove', genre: 'trap', dance: 'bounce', danceName: 'Houston Bounce',
-    color: '#ff4f9a', secondary: '#ffd447', headphones: '#35e0e0', hairColor: '#211510',
+    color: '#e45d45', secondary: '#f2c75c', headphones: '#3d9b91', hairColor: '#211510',
     avatar: { skin: 'brown', hair: 'twists' },
   },
   melody: {
