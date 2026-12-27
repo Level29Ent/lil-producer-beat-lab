@@ -1,0 +1,5 @@
+<!-- Merge these entries into ios/App/App/Info.plist inside the top-level <dict>. -->
+<key>NSMicrophoneUsageDescription</key>
+<string>Lil' Producer: Beat Lab uses your microphone only when you press Record so you can rap or sing over your own beats. Recordings stay 100% on your device and are never uploaded.</string>
+<key>NSCameraUsageDescription</key>
+<string>Lil' Producer: Beat Lab uses your camera only when you turn it on in Music Video Studio so you can star in your own music video. Camera video stays 100% on your device and is never uploaded.</string>

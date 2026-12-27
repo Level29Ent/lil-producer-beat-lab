@@ -1,0 +1,17 @@
+{
+  "appId": "com.level29ent.lilproducerbeatlab",
+  "appName": "Lil' Producer: Beat Lab",
+  "webDir": "dist",
+  "backgroundColor": "#120f2b",
+  "ios": {
+    "contentInset": "never",
+    "allowsLinkPreview": false,
+    "scrollEnabled": true
+  },
+  "android": {
+    "allowMixedContent": false,
+    "allowBackup": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false
+  }
+}
